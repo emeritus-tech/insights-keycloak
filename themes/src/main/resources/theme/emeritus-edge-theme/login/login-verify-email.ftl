@@ -1,19 +1,41 @@
 <#import "template.ftl" as layout>
-<@layout.registrationLayout displayMessage=false displayInfo=false; section>
+<@layout.registrationLayout displayInfo=true; section>
     <#if section = "header">
         ${msg("emailVerifyTitle")}
     <#elseif section = "form">
         <div class="edge-instructions">
-            <p>${msg("emailVerifyInstruction1", user.email)}</p>
-            <p>${msg("emailVerifyInstruction2")}</p>
+            <#if verifyEmail??>
+                <p>${msg("emailVerifyInstruction1", verifyEmail)}</p>
+            <#else>
+                <p>${msg("emailVerifyInstruction4", user.email)}</p>
+            </#if>
         </div>
 
-        <#if url.loginAction?has_content>
+        <#if isAppInitiatedAction??>
             <form id="kc-verify-email-form" class="edge-form" action="${url.loginAction}" method="post">
-                <button id="kc-verify-email" class="edge-button edge-button--green" type="submit">
-                    ${msg("doClickHere")}
-                </button>
+                <div class="edge-form-actions">
+                    <button class="edge-button edge-button--secondary" type="submit" name="cancel-aia" value="true" formnovalidate>
+                        ${msg("doCancel")}
+                    </button>
+                    <#if verifyEmail??>
+                        <button id="kc-verify-email" class="edge-button edge-button--green" type="submit">
+                            ${msg("emailVerifyResend")}
+                        </button>
+                    <#else>
+                        <button id="kc-verify-email" class="edge-button edge-button--green" type="submit">
+                            ${msg("emailVerifySend")}
+                        </button>
+                    </#if>
+                </div>
             </form>
+        </#if>
+    <#elseif section = "info">
+        <#if !isAppInitiatedAction??>
+            <p>
+                ${msg("emailVerifyInstruction2")}
+                <a href="${url.loginAction}">${msg("doClickHere")}</a>
+                ${msg("emailVerifyInstruction3")}
+            </p>
         </#if>
     </#if>
 </@layout.registrationLayout>

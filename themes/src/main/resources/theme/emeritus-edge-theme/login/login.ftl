@@ -54,7 +54,7 @@
                             id="rememberMe"
                             name="rememberMe"
                             type="checkbox"
-                            <#if login.rememberMe?? && login.rememberMe>checked</#if>
+                            <#if login.rememberMe??>checked</#if>
                         >
                         <span>${msg("rememberMe")}</span>
                     </label>
@@ -69,5 +69,10 @@
                 ${msg("doLogIn")}
             </button>
         </form>
+    <#elseif section = "socialProviders">
+        <#if realm.password && social.providers?? && social.providers?has_content>
+            <#import "social-providers.ftl" as identityProviders>
+            <@identityProviders.show social=social />
+        </#if>
     </#if>
 </@layout.registrationLayout>

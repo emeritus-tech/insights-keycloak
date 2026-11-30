@@ -25,9 +25,70 @@
             <link rel="stylesheet" href="${url.resourcesPath}/${style}">
         </#list>
     </#if>
+    <script type="importmap">
+        {
+            "imports": {
+                "rfc4648": "${url.resourcesCommonPath}/vendor/rfc4648/rfc4648.js"
+            }
+        }
+    </script>
+    <#if properties.scripts?has_content>
+        <#list properties.scripts?split(' ') as script>
+            <script src="${url.resourcesPath}/${script}" type="text/javascript"></script>
+        </#list>
+    </#if>
+    <#if scripts??>
+        <#list scripts as script>
+            <script src="${script}" type="text/javascript"></script>
+        </#list>
+    </#if>
+    <script type="module" src="${url.resourcesPath}/js/passwordVisibility.js"></script>
+    <script type="module">
+        <#outputformat "JavaScript">
+        import { startSessionPolling } from ${(url.resourcesPath + "/js/authChecker.js")?c};
+
+        startSessionPolling(
+            ${url.ssoLoginInOtherTabsUrl?c}
+        );
+        </#outputformat>
+    </script>
+    <script type="module">
+        document.addEventListener("click", (event) => {
+            const link = event.target.closest("a[data-once-link]");
+
+            if (!link) {
+                return;
+            }
+
+            if (link.getAttribute("aria-disabled") === "true") {
+                event.preventDefault();
+                return;
+            }
+
+            const { disabledClass } = link.dataset;
+
+            if (disabledClass) {
+                link.classList.add(...disabledClass.trim().split(/\s+/));
+            }
+
+            link.setAttribute("role", "link");
+            link.setAttribute("aria-disabled", "true");
+        });
+    </script>
+    <#if authenticationSession??>
+        <script type="module">
+            <#outputformat "JavaScript">
+            import { checkAuthSession } from ${(url.resourcesPath + "/js/authChecker.js")?c};
+
+            checkAuthSession(
+                ${authenticationSession.authSessionIdHash?c}
+            );
+            </#outputformat>
+        </script>
+    </#if>
 </head>
 <body class="${bodyClass}">
-    <a class="edge-sr-only" href="#kc-content">${msg("edgeSkipToContent")}</a>
+    <a class="edge-skip-link" href="#kc-content">${msg("edgeSkipToContent")}</a>
     <div class="edge-page">
         <aside class="edge-brand-panel" aria-label="Emeritus Edge">
             <a class="edge-brand" href="${url.loginUrl! '#'}">
@@ -66,6 +127,17 @@
                 </#if>
 
                 <#nested "form">
+
+                <#if auth?has_content && auth.showTryAnotherWayLink()>
+                    <form id="kc-select-try-another-way-form" class="edge-form" action="${url.loginAction}" method="post" novalidate>
+                        <input type="hidden" name="tryAnotherWay" value="on">
+                        <button id="try-another-way" class="edge-button edge-button--secondary" type="submit">
+                            ${msg("doTryAnotherWay")}
+                        </button>
+                    </form>
+                </#if>
+
+                <#nested "socialProviders">
 
                 <#if displayInfo>
                     <div class="edge-footer">

@@ -88,6 +88,26 @@
   }
 }
 
+.edge-social {
+  margin-top: 24px;
+}
+
+.edge-social-label {
+  margin: 0 0 12px;
+  color: var(--edge-ink-70);
+  font-size: 13px;
+  text-align: center;
+}
+
+.edge-social-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .edge-alert--info {
   border-color: var(--edge-border-strong);
   background: var(--edge-page);
