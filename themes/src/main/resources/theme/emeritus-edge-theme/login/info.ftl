@@ -27,8 +27,9 @@
 
             <div class="edge-links">
                 <#if skipLink??>
-                <#elseif message.type == "error">
-                    <a class="edge-button edge-button--green" href="${url.logoutConfirmAction}">
+                <#elseif message.type == "error" && client?? && client.clientId?has_content>
+                    <#assign edgeLogoutUrl=url.loginUrl?keep_before("/login-actions/") + "/protocol/openid-connect/logout?client_id=" + client.clientId?url>
+                    <a class="edge-button edge-button--green" href="${edgeLogoutUrl}">
                         ${msg("edgeSignOutAndTryAgain")}
                     </a>
                 <#elseif (client.baseUrl)?has_content>

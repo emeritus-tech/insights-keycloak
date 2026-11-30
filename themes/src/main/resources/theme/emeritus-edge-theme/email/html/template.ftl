@@ -72,12 +72,5 @@
 </#macro>
 
 <#macro emailExpiry expiration>
-    <#assign edgeLifespanMinutes=expiration?replace(",", "")?number>
-    <#if edgeLifespanMinutes gte 60>
-        <#assign edgeExpiryCount=(edgeLifespanMinutes / 60)?int>
-        ${msg("edgeEmailExpiry", edgeExpiryCount?string + " hours")}
-    <#else>
-        <#assign edgeExpiryCount=edgeLifespanMinutes?int>
-        ${msg("edgeEmailExpiry", edgeExpiryCount?string + " minutes")}
-    </#if>
+    ${msg("edgeEmailExpiry", linkExpirationFormatter(expiration))}
 </#macro>
