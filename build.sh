@@ -12,7 +12,9 @@ set -euo pipefail
 
 #curl https://download.oracle.com/java/20/archive/jdk-20_linux-x64_bin.deb --output java.deb
 
-curl https://corretto.aws/downloads/resources/21.0.13.1.2/amazon-corretto-21.0.13.1.2-linux-x64.tar.gz --output jdk.tar.gz
+curl -fsSL \
+  https://corretto.aws/downloads/resources/21.0.13.1.2/amazon-corretto-21.0.13.1.2-linux-x64.tar.gz \
+  --output jdk.tar.gz
 
 #apt install -y libasound2 libc6-i386 libc6-x32 libfreetype6 libxi6 libxrender1 libxtst6
 
@@ -20,14 +22,15 @@ echo "--1--"
 
 #dpkg -i java.deb
 
-tar -xzvf jdk.tar.gz
+tar -xzf jdk.tar.gz
 
-export JAVA_HOME=$(pwd)/$(ls -d jdk-21* | tail -n 1)
-
-export PATH=$JAVA_HOME/bin:$PATH
+CORRETTO_DIR="$(ls -d amazon-corretto-* | tail -n 1)"
+export JAVA_HOME="$(pwd)/${CORRETTO_DIR}"
+export PATH="${JAVA_HOME}/bin:${PATH}"
 
 echo "--2-- $(which javac)"
 echo "--3-- $(readlink -f $( which javac ))"
+java -version
 
 # Skip proto lock check for development builds (network/proxy issues).
 # The themes module rebuilds the Admin Console vendor assets.
